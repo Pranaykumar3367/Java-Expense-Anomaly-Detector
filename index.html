@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Monitoring and Detection System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page">
+        <div class="login-container">
+            <div class="login-card">
+                <h1>💰 Expense Monitoring & Detection</h1>
+                <p class="login-subtitle">Advanced Expense Management with Anomaly Detection</p>
+                
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="username" placeholder="Enter username" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="password" placeholder="Enter password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Login As</label>
+                        <select id="role" required>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="login-btn">Login</button>
+                </form>
+                
+                <div class="login-info">
+                    <p><strong>Demo Credentials:</strong></p>
+                    <p>User: user / user123</p>
+                    <p>Admin: admin / admin123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="appContainer" class="container" style="display:none;">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2>💰 Expense Monitoring</h2>
+                <p class="user-info" id="userDisplay">user (user)</p>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="dashboard">
+                    <span class="icon">📊</span> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-page="transactions">
+                    <span class="icon">💳</span> Transactions
+                </a>
+                <a href="#" class="nav-item" data-page="reports">
+                    <span class="icon">📈</span> Reports
+                </a>
+                <a href="#" class="nav-item" data-page="clustering">
+                    <span class="icon">🔍</span> Clustering
+                </a>
+                <a href="#" class="nav-item admin-only" data-page="admin" style="display:none;">
+                    <span class="icon">⚙️</span> Admin
+                </a>
+            </nav>
+
+            <button class="logout-btn" id="logoutBtn">Logout</button>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="header">
+                <div class="header-left">
+                    <input type="text" class="search-box" placeholder="Search...">
+                </div>
+                <div class="header-right">
+                    <button class="filter-btn" id="filterBtn">⚙️ Filters</button>
+                    <button class="filter-btn" id="themeToggle">🌙 Dark Mode</button>
+                    <button class="add-btn" id="headerAddBtn">+ Add Expense</button>
+                </div>
+            </header>
+
+            <!-- Dashboard Page -->
+            <section id="dashboard" class="page active">
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                </div>
+
+                <!-- Top Stats -->
+                <div class="stats-section">
+                    <div class="stat-card">
+                        <div class="stat-label">Total Expenses</div>
+                        <div class="stat-value" id="totalExpenses">₹0.00</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Transactions</div>
+                        <div class="stat-value" id="transactionCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Anomalies</div>
+                        <div class="stat-value" id="anomalyCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Average</div>
+                        <div class="stat-value" id="averageExpense">₹0.00</div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-container">
+                        <h3>Spending Distribution</h3>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3>Category Breakdown</h3>
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="recent-section">
+                    <h3>Recent Transactions</h3>
+                    <div class="transactions-grid" id="recentTransactions">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions Page -->
+            <section id="transactions" class="page">
+                <div class="page-header">
+                    <h1>Transactions</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" id="addTransBtn">+ Add Transaction</button>
+                        <button class="btn btn-success" id="scanBtn">Run Scan</button>
+                        <button class="btn btn-danger" id="deleteBtn">Delete</button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="transactions-table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Date</th>
+                                <th>Category</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Reports Page -->
+            <section id="reports" class="page">
+                <div class="page-header">
+                    <h1>Reports & Analytics</h1>
+                    <div class="page-actions">
+                        <button class="btn btn-primary" id="uploadBtn">📁 Upload CSV</button>
+                        <button class="btn btn-info" id="pieChartBtn">📊 Pie Chart</button>
+                        <button class="btn btn-info" id="barChartBtn">📈 Bar Chart</button>
+                        <button class="btn btn-success" id="downloadPdfBtn">💾 Download PDF</button>
+                    </div>
+                </div>
+
+                <div class="chart-display">
+                    <canvas id="reportChart"></canvas>
+                </div>
+            </section>
+
+            <!-- Clustering Page -->
+            <section id="clustering" class="page">
+                <div class="page-header">
+                    <h1>K-Means Clustering Analysis</h1>
+                    <div class="page-actions">
+                        <label for="kValue" style="color: #ffffff; margin-right: 10px;">Clusters (k):</label>
+                        <select id="kValue" style="margin-right: 15px; padding: 8px; border-radius: 5px; border: 1px solid #ccc;">
+                            <option value="2">2</option>
+                            <option value="3" selected>3</option>
+                            <option value="4">4</option>
+                            <option value="5">5</option>
+                            <option value="6">6</option>
+                        </select>
+                        <button class="btn btn-primary" id="runClusteringBtn">🔍 Run Clustering</button>
+                        <button class="btn btn-success" id="viewClustersBtn">📊 View Details</button>
+                    </div>
+                </div>
+
+                <div class="clustering-content">
+                    <div class="clustering-results">
+                        <h3>Clustering Results</h3>
+                        <div id="clusteringAnalysis" class="analysis-text">
+                            Click 'Run Clustering' to analyze your expenses using K-Means algorithm.
+                            <br><br>
+                            K-Means clustering will group your expenses based on:
+                            <br>• Amount patterns
+                            <br>• Category similarities  
+                            <br>• Spending behavior
+                            <br><br>
+                            This helps identify different spending patterns and expense groups.
+                        </div>
+                    </div>
+                    
+                    <div class="clustering-visualization">
+                        <h3>Cluster Visualization</h3>
+                        <div id="clusterChart" class="cluster-chart">
+                            <canvas id="clusterCanvas"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="cluster-details" id="clusterDetails" style="display: none;">
+                    <h3>Cluster Details</h3>
+                    <div id="clusterTabs" class="cluster-tabs">
+                        <!-- Populated by JS -->
+                    </div>
+                    <div id="clusterContent" class="cluster-content">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Admin Page -->
+            <section id="admin" class="page">
+                <div class="page-header">
+                    <h1>Admin Dashboard</h1>
+                </div>
+
+                <!-- Admin Stats -->
+                <div class="admin-stats">
+                    <div class="admin-stat-card">
+                        <div class="stat-label">Total Users</div>
+                        <div class="stat-value" id="totalUsers">5</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="stat-label">Total Expenses</div>
+                        <div class="stat-value" id="adminTotalExpenses">₹0.00</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="stat-label">Total Anomalies</div>
+                        <div class="stat-value" id="adminTotalAnomalies">0</div>
+                    </div>
+                    <div class="admin-stat-card">
+                        <div class="stat-label">System Health</div>
+                        <div class="stat-value" id="systemHealth">100%</div>
+                    </div>
+                </div>
+
+                <!-- User Metrics -->
+                <div class="admin-section">
+                    <h2>User Metrics</h2>
+                    <div class="users-grid" id="usersGrid">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <!-- Admin Actions -->
+                <div class="admin-grid">
+                    <div class="admin-card">
+                        <h3>Clear All Data</h3>
+                        <p>Remove all transactions</p>
+                        <button class="btn btn-danger" id="clearAllBtn">Clear</button>
+                    </div>
+                    <div class="admin-card">
+                        <h3>Export Data</h3>
+                        <p>Export all transactions</p>
+                        <button class="btn btn-primary" id="exportBtn">Export</button>
+                    </div>
+                    <div class="admin-card">
+                        <h3>System Settings</h3>
+                        <p>Configure system</p>
+                        <button class="btn btn-primary" id="settingsBtn">Settings</button>
+                    </div>
+                    <div class="admin-card">
+                        <h3>View Reports</h3>
+                        <p>View all reports</p>
+                        <button class="btn btn-primary" id="viewReportsBtn">Reports</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal for Add Transaction -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Add Expense</h2>
+            <form id="addForm">
+                <input type="text" id="category" placeholder="Category" required>
+                <input type="number" id="amount" placeholder="Amount" step="0.01" required>
+                <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Filters -->
+    <div id="filterModal" class="modal">
+        <div class="modal-content">
+            <span class="close" id="filterClose">&times;</span>
+            <h2>Filter Transactions</h2>
+            <form id="filterForm">
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #ffffff; display: block; margin-bottom: 8px;">Category</label>
+                    <select id="filterCategory" style="width: 100%; padding: 10px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; background: rgba(255,255,255,0.05); color: #ffffff;">
+                        <option value="">All Categories</option>
+                        <option value="groceries">Groceries</option>
+                        <option value="transport">Transport</option>
+                        <option value="entertainment">Entertainment</option>
+                        <option value="rent">Rent</option>
+                        <option value="food">Food</option>
+                        <option value="car">Car</option>
+                        <option value="utilities">Utilities</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #ffffff; display: block; margin-bottom: 8px;">Min Amount (₹)</label>
+                    <input type="number" id="filterMinAmount" placeholder="0" step="0.01" style="width: 100%; padding: 10px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; background: rgba(255,255,255,0.05); color: #ffffff;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #ffffff; display: block; margin-bottom: 8px;">Max Amount (₹)</label>
+                    <input type="number" id="filterMaxAmount" placeholder="999999" step="0.01" style="width: 100%; padding: 10px; border: 1px solid rgba(255,255,255,0.2); border-radius: 8px; background: rgba(255,255,255,0.05); color: #ffffff;">
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #ffffff; display: block; margin-bottom: 8px;">
+                        <input type="checkbox" id="filterAnomalies"> Show Only Anomalies
+                    </label>
+                </div>
+                <div style="display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Apply Filters</button>
+                    <button type="button" class="btn btn-info" id="resetFiltersBtn" style="flex: 1;">Reset</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- File Input (Hidden) -->
+    <input type="file" id="fileInput" accept=".csv" style="display:none;">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

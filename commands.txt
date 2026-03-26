@@ -1,0 +1,3 @@
+javac -cp "lib/*" src/ExpenseAPI.java src/ModernExpenseTracker.java src/PDFReportGenerator.java src/ChartPanel.java src/KMeansClusterer.java src/ClusterVisualizationPanel.java
+java -cp "src;lib/*" ExpenseAPI
+python server.py
